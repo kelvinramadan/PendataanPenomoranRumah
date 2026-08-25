@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Pendataan &amp; Penomoran Rumah — Dusun Gejiwan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F3ECD8;
+    --paper-deep: #EBE1C6;
+    --line: #C9BA92;
+    --ink: #211F16;
+    --ink-soft: #57503C;
+    --field: #3F5C3B;
+    --field-deep: #2C4229;
+    --violet: #5B3A78;
+    --violet-deep: #402858;
+    --plate: #7A4632;
+    --plate-deep: #5C3423;
+    --radius: 4px;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, var(--line) 28px),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    line-height:1.6;
+  }
+  a{ color:inherit; }
+  ::selection{ background:var(--violet); color:var(--paper); }
+  :focus-visible{ outline:3px solid var(--violet); outline-offset:3px; }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    max-width:1040px;
+    margin:0 auto;
+    padding:56px 24px 40px;
+  }
+  .hero-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:16px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:18px;
+    margin-bottom:44px;
+  }
+  .hero-top .unit-code{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    text-align:right;
+  }
+
+  .hero-body{
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:40px;
+    align-items:center;
+  }
+  @media (max-width:760px){
+    .hero-body{ grid-template-columns:1fr; }
+  }
+
+  .hero h1{
+    font-family:'Bebas Neue', sans-serif;
+    font-weight:400;
+    font-size:clamp(2.6rem, 6vw, 4.2rem);
+    line-height:0.98;
+    letter-spacing:0.01em;
+    margin:10px 0 18px;
+    color:var(--field-deep);
+  }
+  .hero h1 span{ color:var(--plate); }
+  .hero p.lede{
+    font-size:1.05rem;
+    color:var(--ink-soft);
+    max-width:46ch;
+  }
+  .hero-meta{
+    margin-top:22px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    display:flex;
+    gap:22px;
+    flex-wrap:wrap;
+  }
+  .hero-meta strong{ color:var(--ink); display:block; font-size:0.72rem; text-transform:uppercase; letter-spacing:.08em; }
+
+  /* House number plate signature element */
+  .plate-wrap{ display:flex; justify-content:center; }
+  .plate{
+    width:220px;
+    height:290px;
+    background:linear-gradient(180deg, var(--plate) 0%, var(--plate-deep) 100%);
+    border-radius:10px;
+    border:3px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    color:var(--paper);
+    position:relative;
+    transform:rotate(-2.5deg);
+  }
+  .plate::before{
+    content:"";
+    position:absolute;
+    inset:10px;
+    border:1.5px dashed rgba(243,236,216,0.5);
+    border-radius:6px;
+  }
+  .plate .no-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.65rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    opacity:0.85;
+  }
+  .plate .no-number{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:5rem;
+    line-height:1;
+    margin:6px 0;
+  }
+  .plate .no-desc{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.62rem;
+    text-align:center;
+    padding:0 14px;
+    opacity:0.85;
+  }
+
+  /* ===== SECTION WRAP ===== */
+  section{ max-width:1040px; margin:0 auto; padding:0 24px; }
+  .section-title{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:1.9rem;
+    letter-spacing:0.01em;
+    color:var(--field-deep);
+    margin:0 0 6px;
+  }
+  .section-intro{ color:var(--ink-soft); max-width:60ch; margin-bottom:30px; }
+
+  /* ===== LINK CARDS (ledger cards) ===== */
+  .card-block{ padding:60px 24px 20px; }
+  .cards{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+  }
+  @media (max-width:700px){ .cards{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--paper-deep);
+    border:2px solid var(--ink);
+    border-radius:var(--radius);
+    padding:28px 26px 26px;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .card .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--paper);
+    background:var(--field);
+    padding:4px 10px;
+    border-radius:2px;
+    align-self:flex-start;
+  }
+  .card.violet .tag{ background:var(--violet); }
+  .card h3{
+    font-family:'Bebas Neue', sans-serif;
+    font-weight:400;
+    font-size:1.7rem;
+    margin:2px 0 0;
+    letter-spacing:0.01em;
+  }
+  .card p{ color:var(--ink-soft); margin:0; font-size:0.95rem; }
+  .card .btn{
+    margin-top:10px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.82rem;
+    font-weight:600;
+    text-decoration:none;
+    color:var(--paper);
+    background:var(--field-deep);
+    padding:11px 18px;
+    border-radius:2px;
+    width:fit-content;
+    transition:transform .12s ease;
+  }
+  .card.violet .btn{ background:var(--violet-deep); }
+  .card .btn:hover{ transform:translate(-1px,-1px); }
+  .card .btn:active{ transform:translate(0,0); }
+  .card .btn::after{ content:"→"; }
+  .card .note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    color:var(--plate-deep);
+  }
+
+  /* ===== STAMP DIVIDER ===== */
+  .stamp-row{
+    display:flex;
+    justify-content:center;
+    padding:44px 0 6px;
+  }
+  .stamp{
+    width:118px; height:118px;
+    border:2.5px dashed var(--violet);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    transform:rotate(-8deg);
+    color:var(--violet);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.62rem;
+    letter-spacing:.12em;
+    text-align:center;
+    text-transform:uppercase;
+    line-height:1.5;
+  }
+
+  /* ===== GUIDE (panduan) ===== */
+  .guide-block{ padding:20px 24px 70px; }
+  .steps{
+    list-style:none;
+    margin:0; padding:0;
+    counter-reset:step;
+    border-top:1px solid var(--line);
+  }
+  .steps li{
+    counter-increment:step;
+    display:grid;
+    grid-template-columns:64px 1fr;
+    gap:18px;
+    padding:22px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .steps li::before{
+    content: counter(step, decimal-leading-zero);
+    font-family:'Bebas Neue', sans-serif;
+    font-size:2.1rem;
+    color:var(--plate);
+    line-height:1;
+  }
+  .steps h4{
+    margin:2px 0 6px;
+    font-family:'Work Sans', sans-serif;
+    font-size:1.05rem;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .steps p{ margin:0; color:var(--ink-soft); font-size:0.94rem; max-width:62ch; }
+  .steps .who{
+    display:inline-block;
+    margin-top:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.66rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--field-deep);
+    background:rgba(63,92,59,0.12);
+    padding:3px 8px;
+    border-radius:2px;
+  }
+
+  footer{
+    max-width:1040px;
+    margin:0 auto;
+    padding:30px 24px 60px;
+    border-top:2px solid var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.7rem;
+    color:var(--ink-soft);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .card .btn{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-top">
+    <div class="eyebrow">KKN 73 Reguler · Universitas Islam Indonesia</div>
+    <div class="unit-code">UNIT 298 &nbsp;·&nbsp; MGL<br>DPL: Andhika Ridha Ayu Perdana &amp; Dwi Aryani</div>
+  </div>
+
+  <div class="hero-body">
+    <div>
+      <div class="eyebrow">Program Pemberdayaan Dusun</div>
+      <h1>Pendataan &amp;<br>Penomoran <span>Rumah</span><br>Dusun Gejiwan</h1>
+      <p class="lede">Satu sistem sederhana agar perangkat dusun — RT, RW, dan Kepala Wilayah — bisa mengelola data rumah dan identitas warga sendiri, tanpa perlu bergantung lagi ke tim KKN setelah program selesai.</p>
+      <div class="hero-meta">
+        <div><strong>Sasaran</strong>Perangkat Dusun Gejiwan</div>
+        <div><strong>Luaran</strong>Stiker rumah + Master data</div>
+        <div><strong>Status</strong>Aktif digunakan</div>
+      </div>
+    </div>
+    <div class="plate-wrap">
+      <div class="plate">
+        <span class="no-label">Dusun Gejiwan</span>
+        <span class="no-number">07</span>
+        <span class="no-desc">KK · RT 02 / RW 04</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card-block">
+  <section>
+    <div class="section-title">Akses Cepat</div>
+    <p class="section-intro">Dua pintu masuk utama untuk mengelola program ini — desain stiker rumah di Canva, dan data warga di spreadsheet. Ganti tautan di bawah dengan link Canva dan spreadsheet milik unit kalian.</p>
+    <div class="cards">
+      <div class="card">
+        <span class="tag">Desain Stiker</span>
+        <h3>Buka Canva</h3>
+        <p>Template desain stiker identitas rumah — nomor rumah, alamat, dan jumlah anggota keluarga per KK.</p>
+        <a class="btn" href="PASTE-LINK-CANVA-DI-SINI" target="_blank" rel="noopener">Buka Canva</a>
+        <span class="note">Butuh akun Canva untuk mengedit</span>
+      </div>
+      <div class="card violet">
+        <span class="tag">Master Data</span>
+        <h3>Buka Spreadsheet</h3>
+        <p>Template data rumah — nomor, nama kepala keluarga, alamat, dan jumlah anggota, siap diisi dan diperbarui.</p>
+        <a class="btn" href="PASTE-LINK-SPREADSHEET-DI-SINI" target="_blank" rel="noopener">Buka Spreadsheet</a>
+        <span class="note">Buat salinan sebelum mengedit</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="stamp-row">
+  <div class="stamp">Cap<br>Dusun<br>Gejiwan</div>
+</div>
+
+<div class="guide-block">
+  <section>
+    <div class="section-title">Panduan Penggunaan</div>
+    <p class="section-intro">Langkah-langkah untuk perangkat dusun dalam mengisi, mencetak, dan memperbarui sistem data rumah.</p>
+    <ol class="steps">
+      <li>
+        <div>
+          <h4>Buat salinan template spreadsheet</h4>
+          <p>Klik tombol "Buka Spreadsheet", lalu pilih File &gt; Buat Salinan (Make a Copy) agar bisa diedit sendiri oleh perangkat dusun.</p>
+          <span class="who">Penanggung jawab data</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h4>Isi data rumah tangga</h4>
+          <p>Masukkan nomor rumah, nama kepala keluarga, alamat, dan jumlah anggota keluarga pada kolom yang sudah tersedia di template.</p>
+          <span class="who">RT / RW</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h4>Perbarui data secara berkala</h4>
+          <p>Saat ada warga pindah, lahir, atau meninggal, ubah baris data yang sesuai. Jangan hapus riwayat lama — cukup tandai statusnya agar data tetap tertelusur.</p>
+          <span class="who">RT / RW</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h4>Buka dan sesuaikan desain stiker di Canva</h4>
+          <p>Klik tombol "Buka Canva" untuk melihat template stiker, lalu sesuaikan nomor dan alamat untuk tiap rumah sesuai data terbaru.</p>
+          <span class="who">Pengelola desain</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h4>Unduh dan cetak stiker</h4>
+          <p>Setelah desain final, gunakan Share &gt; Download di Canva, lalu cetak dan tempelkan stiker pada rumah warga sesuai data yang sudah diverifikasi.</p>
+          <span class="who">Perangkat dusun</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h4>Tetapkan penanggung jawab pembaruan</h4>
+          <p>Sepakati satu atau dua orang dari perangkat dusun yang bertugas rutin memperbarui data dan desain setelah program KKN selesai.</p>
+          <span class="who">Kepala Wilayah</span>
+        </div>
+      </li>
+    </ol>
+  </section>
+</div>
+
+<footer>
+  <span>Dusun Gejiwan &middot; Program Pemberdayaan Perangkat Dusun</span>
+  <span>KKN 73 Reguler &middot; Unit 298 &middot; UII 2026</span>
+</footer>
+
+</body>
+</html>
